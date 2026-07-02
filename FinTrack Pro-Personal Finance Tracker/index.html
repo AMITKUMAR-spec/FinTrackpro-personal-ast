@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FinTrack Pro — Personal Finance Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ===== Login / Register overlay ===== -->
+<div id="loginOverlay" class="login-overlay">
+  <div class="login-card">
+    <div class="login-logo">FinTrack <span>Pro</span></div>
+    <h2 class="auth-heading" id="authHeading">Welcome Back</h2>
+    <p class="login-tag" id="authTag">Know where your money goes.</p>
+
+    <!-- Login form -->
+    <form id="loginForm" class="auth-form" onsubmit="event.preventDefault(); login();">
+      <label for="loginUsername">Username</label>
+      <input id="loginUsername" type="text" placeholder="Your username" maxlength="30" autocomplete="username" />
+      <label for="loginPassword">Password</label>
+      <input id="loginPassword" type="password" placeholder="Your password" autocomplete="current-password" />
+      <p id="loginError" class="form-error" style="display:none;"></p>
+      <button type="submit" class="btn btn-primary btn-block">Login</button>
+      <p class="auth-switch">Don't have an account? <a href="#" onclick="switchAuthForm('register');return false;">Register here</a></p>
+    </form>
+
+    <!-- Register form -->
+    <form id="registerForm" class="auth-form" style="display:none;" onsubmit="event.preventDefault(); register();">
+      <label for="registerUsername">Choose a Username</label>
+      <input id="registerUsername" type="text" placeholder="Pick a username" maxlength="30" autocomplete="username" />
+      <label for="registerPassword">Password</label>
+      <input id="registerPassword" type="password" placeholder="At least 6 characters" autocomplete="new-password" />
+      <p id="registerError" class="form-error" style="display:none;"></p>
+      <button type="submit" class="btn btn-primary btn-block">Register</button>
+      <p class="auth-switch">Already have an account? <a href="#" onclick="switchAuthForm('login');return false;">Login here</a></p>
+    </form>
+  </div>
+</div>
+
+<!-- ===== Navbar ===== -->
+<nav class="navbar">
+  <div class="nav-logo">FinTrack <span>Pro</span></div>
+  <div class="nav-links">
+    <button class="nav-link active" id="navDashboard" onclick="showPage('dashboard')">Dashboard</button>
+    <button class="nav-link" id="navSettings" onclick="showPage('settings')">Settings</button>
+  </div>
+  <div class="nav-actions">
+    <button class="btn btn-primary" onclick="openModal()">+ Add Transaction</button>
+    <button class="btn btn-ghost" onclick="logout()"><span class="full">Logout</span></button>
+  </div>
+</nav>
+
+<!-- ===== Dashboard ===== -->
+<main id="page-dashboard" class="page active">
+  <div class="container">
+    <div class="cards-grid">
+      <div class="card card-balance">
+        <span class="card-label">Current Balance</span>
+        <span class="card-value" id="cardBalance">$0.00</span>
+      </div>
+      <div class="card card-income">
+        <span class="card-label">Total Income</span>
+        <span class="card-value" id="cardIncome">$0.00</span>
+      </div>
+      <div class="card card-expense">
+        <span class="card-label">Total Expense</span>
+        <span class="card-value" id="cardExpense">$0.00</span>
+      </div>
+      <div class="card card-count">
+        <span class="card-label">Total Transactions</span>
+        <span class="card-value" id="cardCount">0</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header"><h2>Cash Flow</h2></div>
+      <div class="chart-wrap">
+        <canvas id="cashFlowChart"></canvas>
+        <div class="chart-empty" id="chartEmpty">Add a transaction to see your cash flow.</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <h2>Transactions</h2>
+        <div class="filter-group">
+          <button class="filter-btn active" id="filterAll" onclick="setFilter('all')">All Types</button>
+          <button class="filter-btn" id="filterIncome" onclick="setFilter('income')">Income Only</button>
+          <button class="filter-btn" id="filterExpense" onclick="setFilter('expense')">Expense Only</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Date</th><th>Description</th><th>Category</th><th class="text-right">Amount</th><th></th></tr>
+          </thead>
+          <tbody id="transactionTableBody"></tbody>
+        </table>
+        <div id="emptyState" class="empty-state" style="display:none;">
+          <p id="emptyStateText">No transactions yet.</p>
+          <button class="btn btn-primary" onclick="openModal()">Add your first transaction</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ===== Settings ===== -->
+<main id="page-settings" class="page">
+  <div class="container container-narrow">
+    <div class="panel">
+      <h2>Profile</h2>
+      <p class="muted">Your account is saved on this device.</p>
+      <label for="settingsUsername">Username</label>
+      <input id="settingsUsername" type="text" disabled />
+      <label for="settingsName">Display Name</label>
+      <input id="settingsName" type="text" placeholder="Your name" />
+      <label for="settingsCurrency">Preferred Currency</label>
+      <select id="settingsCurrency">
+        <option value="USD">USD — US Dollar ($)</option>
+        <option value="EUR">EUR — Euro (€)</option>
+        <option value="GBP">GBP — British Pound (£)</option>
+        <option value="INR">INR — Indian Rupee (₹)</option>
+        <option value="JPY">JPY — Japanese Yen (¥)</option>
+      </select>
+      <button class="btn btn-primary" onclick="saveProfile()">Save Profile</button>
+    </div>
+
+    <div class="panel">
+      <h2>Appearance</h2>
+      <div class="toggle-row">
+        <div>
+          <strong>Dark Mode</strong>
+          <p class="muted" style="margin-bottom:0;">Easier on the eyes at night.</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="darkModeToggle" onchange="toggleDarkMode()" />
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="panel panel-danger">
+      <h2>Reset Data</h2>
+      <p class="muted">This permanently deletes every transaction on this device. This cannot be undone.</p>
+      <button class="btn btn-danger" onclick="resetAllData()">Reset All Data</button>
+    </div>
+  </div>
+</main>
+
+<!-- ===== Add Transaction Modal ===== -->
+<div id="modalOverlay" class="modal-overlay" onclick="if(event.target===this) closeModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Add Transaction</h2>
+      <button class="modal-close" onclick="closeModal()" aria-label="Close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="type-toggle">
+        <button type="button" class="type-btn active" data-type="expense" onclick="setTransactionType('expense')">Expense</button>
+        <button type="button" class="type-btn" data-type="income" onclick="setTransactionType('income')">Income</button>
+      </div>
+
+      <label for="txDescription">Description</label>
+      <input id="txDescription" type="text" placeholder="e.g. Grocery shopping" />
+
+      <label for="txAmount">Amount</label>
+      <input id="txAmount" type="number" min="0" step="0.01" placeholder="0.00" />
+
+      <label for="txDate">Date</label>
+      <input id="txDate" type="date" />
+
+      <label for="txCategory">Category</label>
+      <select id="txCategory">
+        <option>Food &amp; Dining</option>
+        <option>Shopping</option>
+        <option>Recharge &amp; Bills</option>
+        <option>Petrol &amp; Auto</option>
+        <option>Utilities</option>
+        <option>Salary</option>
+        <option>Entertainment</option>
+        <option>Other</option>
+      </select>
+
+      <p id="formError" class="form-error" style="display:none;"></p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveTransaction()">Save Transaction</button>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
